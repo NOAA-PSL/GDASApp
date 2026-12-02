@@ -212,13 +212,20 @@ class SocaDiagB : public oops::Application {
       double staticSig = (var == "sea_water_potential_temperature") ? configD.sigT :
                          (var == "sea_water_salinity") ? configD.sigS :
                          (var == "sea_ice_area_fraction") ? configD.sigSic : 0.0;
+      // Tropical-band static sigma (equals staticSig unless sigT/sigS are set in the band)
+      const double staticSigTrop =
+          (var == "sea_water_potential_temperature") ? configD.sigT_trop :
+          (var == "sea_water_salinity") ? configD.sigS_trop : staticSig;
 
       for (atlas::idx_t jnode = 0; jnode < xbFs[var].shape(0); ++jnode) {
         if (meshConn.ghostView(jnode) > 0) continue;
+        // SFS7 tropical band: weight of the tropical sigma profile at this node (0 = stock)
+        const double wTrop = configD.tropWeight(meshConn.lonlat(jnode, 1));
         for (atlas::idx_t level = 0; level < xbFs[var].shape(1); ++level) {
           if (viewBathy(jnode, 0) > 0.0) {
             double z = viewDepth(jnode, level);
             double h = viewBathy(jnode, 0);
+            const double dynRaw = dyna(jnode, level);
             double dynEfold = gdasapp::diagb::utils::computeLocalGCScale(h,
                                                                          configD.vert_efold_dynamic,
                                                                          configD.efoldRatio);
@@ -227,6 +234,19 @@ class SocaDiagB : public oops::Application {
                                                                           configD.efoldRatio);
             dyna(jnode, level) *= configD.rescale_dyna * oops::gc99(z / dynEfold);
             stat(jnode, level) *= configD.rescale_static * staticSig * oops::gc99(z / statEfold);
+            if (wTrop > 0.0) {
+              // Tropical profile from the same binned stddev, then blend both terms
+              const double dynEfoldT = gdasapp::diagb::utils::computeLocalGCScale(
+                                         h, configD.vert_efold_dynamic_trop, configD.efoldRatio);
+              const double statEfoldT = gdasapp::diagb::utils::computeLocalGCScale(
+                                          h, configD.vert_efold_static_trop, configD.efoldRatio);
+              const double dynT = dynRaw * (configD.rescale_dyna_trop
+                                            * oops::gc99(z / dynEfoldT));
+              const double statT = configD.rescale_static * staticSigTrop
+                                   * oops::gc99(z / statEfoldT);
+              dyna(jnode, level) = wTrop * dynT + (1.0 - wTrop) * dyna(jnode, level);
+              stat(jnode, level) = wTrop * statT + (1.0 - wTrop) * stat(jnode, level);
+            }
             dyna(jnode, level) += stat(jnode, level);
             if (var == "sea_surface_height_above_geoid") {
               dyna(jnode, level) = std::min(dyna(jnode, level), configD.sshMax);

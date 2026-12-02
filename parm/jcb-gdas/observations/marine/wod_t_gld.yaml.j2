@@ -181,12 +181,12 @@
       action:
         name: assign error
         error function:
-          name: ObsFunction/LinearCombination
+          name: ObsFunction/ObsErrorModelStepwiseLinear
           options:
-            variables:
-            - ObsError/waterTemperature
-            coefs:
-            - 2.0
+            # SFS9: kappa=1.00 * sigma_o(Desroziers) x sqrt(levels per model layer, dz=0.5 m); see SFS9_CHANGES.md
+            xvar: {name: MetaData/depth}
+            xvals: [0, 25, 50, 75, 100, 150, 200, 300, 400, 500, 700, 1000, 1350, 2000, 6000]
+            errors: [0.508, 0.533, 0.725, 1.0, 1.365, 1.737, 1.927, 2.353, 2.457, 2.748, 2.935, 3.042, 3.401, 3.445, 4.514]
 {% if marine_letkf_app | default(false) %}
   obs localizations:
   - localization method: Rossby

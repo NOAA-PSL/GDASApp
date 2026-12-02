@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -16,6 +17,9 @@
 #include "atlas/util/Earth.h"
 #include "atlas/util/Geometry.h"
 #include "atlas/util/Point.h"
+
+#include "eckit/config/LocalConfiguration.h"
+#include "eckit/exception/Exceptions.h"
 
 #include "oops/util/DateTime.h"
 
@@ -44,6 +48,30 @@ struct SocaDiagBConfig {
     double sigS;                    ///< Static B error stddev for surface salinity
     double sigSic;                  ///< Static B error stddev for sea ice concentration
     int stencilGrowthIterations;   ///< Number of halo stencil growth iterations
+
+    // --- Optional tropical band (SFS7) ---
+    // Equatorward of tropLatInner the parametric sigma uses the tropical e-foldings and
+    // dynamic rescale; poleward of tropLatOuter it uses the global ones; in between the
+    // two sigma profiles are blended with a cosine taper. Without a "tropical band" block
+    // in the yaml the band is off and the result is identical to the stock diagb.
+    bool useTropBand = false;
+    double tropLatInner = 10.0;           ///< |lat| (deg) inside which the tropical values apply
+    double tropLatOuter = 20.0;           ///< |lat| (deg) outside which the global values apply
+    double vert_efold_static_trop = 0.0;  ///< Tropical static e-folding (m)
+    double vert_efold_dynamic_trop = 0.0; ///< Tropical dynamic e-folding (m)
+    double rescale_dyna_trop = 0.0;       ///< Tropical dynamic rescale
+    double sigT_trop = 0.0;               ///< Tropical static T stddev (degC)
+    double sigS_trop = 0.0;               ///< Tropical static S stddev (psu)
+
+    /// Weight of the tropical profile at latitude lat (deg): 1 inside, 0 outside, cosine taper
+    double tropWeight(const double lat) const {
+      if (!useTropBand) return 0.0;
+      const double a = std::abs(lat);
+      if (a <= tropLatInner) return 1.0;
+      if (a >= tropLatOuter) return 0.0;
+      const double pi = 3.14159265358979323846;
+      return 0.5 * (1.0 + std::cos(pi * (a - tropLatInner) / (tropLatOuter - tropLatInner)));
+    }
 
     /**
      * @brief Extracts and builds a SocaDiagBConfig from a given configuration.
@@ -83,6 +111,26 @@ struct SocaDiagBConfig {
         // --- Stencil size/growth ---
         stencilGrowthIterations = fullConfig.getDouble("stencil growth iterations", 2);
         vertBinSize = fullConfig.getDouble("vertical bin size", 1.0);
+
+        // --- Optional tropical band (SFS7) ---
+        // Unset tropical values fall back to the global ones, so a block holding only
+        // "vertical e-folding scale static" changes the static term alone.
+        useTropBand = fullConfig.has("tropical band");
+        if (useTropBand) {
+          const eckit::LocalConfiguration tb(fullConfig, "tropical band");
+          tropLatInner = tb.getDouble("inner latitude", 10.0);
+          tropLatOuter = tb.getDouble("outer latitude", 20.0);
+          vert_efold_static_trop = tb.getDouble("vertical e-folding scale static",
+                                                vert_efold_static);
+          vert_efold_dynamic_trop = tb.getDouble("vertical e-folding scale dynamic",
+                                                 vert_efold_dynamic);
+          rescale_dyna_trop = tb.getDouble("rescale dynamic", rescale_dyna);
+          sigT_trop = tb.getDouble("sigT", sigT);
+          sigS_trop = tb.getDouble("sigS", sigS);
+          if (tropLatOuter <= tropLatInner) {
+            throw eckit::BadValue("tropical band: outer latitude must exceed inner latitude");
+          }
+        }
     }
     /**
      * @brief Prints the configuration.
@@ -106,6 +154,16 @@ struct SocaDiagBConfig {
       oops::Log::debug() << "  Static stddev (S): " << sigS << std::endl;
       oops::Log::debug() << "  Static stddev (SIC): " << sigSic << std::endl;
       oops::Log::debug() << "  Stencil growth iterations: " << stencilGrowthIterations << std::endl;
+      if (useTropBand) {
+        oops::Log::info() << "SocaDiagB tropical band ON: |lat| <= " << tropLatInner
+                          << " tropical, >= " << tropLatOuter << " global, cosine taper between;"
+                          << " tropical e-folding static " << vert_efold_static_trop
+                          << " m, dynamic " << vert_efold_dynamic_trop
+                          << " m, rescale dynamic " << rescale_dyna_trop
+                          << ", static sigT " << sigT_trop << ", sigS " << sigS_trop << std::endl;
+      } else {
+        oops::Log::info() << "SocaDiagB tropical band OFF" << std::endl;
+      }
     }
 };
 // -----------------------------------------------------------------------------

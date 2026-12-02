@@ -35,8 +35,8 @@
   branch = develop
 [submodule "sorc/soca"]
   path = sorc/soca
-  url = https://github.com/JCSDA-internal/soca.git
-  branch = feature/ens_ice_fixes-sfs
+  url = https://github.com/NOAA-PSL/soca.git
+  branch = sfs-reanalysis-newb
 [submodule "sorc/land-jediincr"]
   path = sorc/land-jediincr
   url = https://github.com/NOAA-EMC/land-apply_jedi_incr.git
@@ -68,4 +68,5 @@
   ignore = dirty
 [submodule "sorc/ufo"]
 	path = sorc/ufo
-	url = https://github.com/JCSDA/ufo.git
+	url = https://github.com/NOAA-PSL/ufo.git
+	branch = sfs-reanalysis-newb

@@ -50,3 +50,12 @@ linear variable change:
   output variables: {{ marine_det_increment_variables }}
   linear variable changes:
   - linear variable change name: BalanceSOCA
+    # SFS10: steric Jacobian (SSH <- T,S) x w(z): see v10b note below
+    ksshts:
+      taper top depth: 300.0
+      taper bottom depth: 500.0
+      # SFS10 v10b: |lat|>=20: w=1 above 500 m, 0 at 700 m; |lat|<=10: 300/500 m; linear in |lat| between
+      taper top depth high lat: 500.0
+      taper bottom depth high lat: 700.0
+      taper lat inner: 10.0
+      taper lat outer: 20.0
