@@ -36,7 +36,7 @@
 [submodule "sorc/soca"]
   path = sorc/soca
 	url = https://github.com/jspsl/soca.git
-  branch = sfs-reanalysis-newb
+	branch = sfs-reanalysis-newb-beta4
 [submodule "sorc/land-jediincr"]
   path = sorc/land-jediincr
   url = https://github.com/NOAA-EMC/land-apply_jedi_incr.git
@@ -69,4 +69,4 @@
 [submodule "sorc/ufo"]
 	path = sorc/ufo
 	url = https://github.com/jspsl/ufo.git
-	branch = sfs-reanalysis-newb
+	branch = sfs-reanalysis-newb-beta4
