@@ -63,12 +63,7 @@
   - filter: Background Check
     absolute threshold: 2.5
 
-  - filter: Perform Action   # SFS9: SST R -> Desroziers sigma_o (x 1/kappa = 0.515), keeps SST B/R at the diagnosed ratio
-    filter variables:
-    - name: seaSurfaceTemperature
-    action:
-      name: inflate error
-      inflation factor: 0.515
+  # No R scaling (SFS9's x0.515 removed, as in SFS11): ODYSSEA's own ObsError is used as R
 
 {% if marine_letkf_app | default(false) %}
   obs localizations:
