@@ -35,7 +35,7 @@
   branch = develop
 [submodule "sorc/soca"]
   path = sorc/soca
-  url = https://github.com/NOAA-PSL/soca.git
+	url = https://github.com/jspsl/soca.git
   branch = sfs-reanalysis-newb
 [submodule "sorc/land-jediincr"]
   path = sorc/land-jediincr
@@ -68,5 +68,5 @@
   ignore = dirty
 [submodule "sorc/ufo"]
 	path = sorc/ufo
-	url = https://github.com/NOAA-PSL/ufo.git
+	url = https://github.com/jspsl/ufo.git
 	branch = sfs-reanalysis-newb
