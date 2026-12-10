@@ -99,6 +99,8 @@ postprocess ice:
     min snow thickness: 0.0001     # 0.1 mm floor (Python uses 1e-4)
   freeboard:
     enforce: true
+  thermo:
+    clamp Tsfc: false
   itd:
     rebin: true
     category bounds: [0.0, 0.64, 1.39, 2.47, 4.57, 1000]

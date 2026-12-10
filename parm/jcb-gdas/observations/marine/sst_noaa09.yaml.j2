@@ -78,6 +78,13 @@
   - filter: Background Check
     absolute threshold: 2.0
 
+  - filter: Perform Action   # SFS9: SST R -> Desroziers sigma_o (x 1/kappa = 0.515), keeps SST B/R at the diagnosed ratio
+    filter variables:
+    - name: seaSurfaceTemperature
+    action:
+      name: inflate error
+      inflation factor: 0.515
+
 {% if marine_letkf_app | default(false) %}
   obs localizations:
   - localization method: Rossby

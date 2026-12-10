@@ -5,11 +5,10 @@
         type: H5File
         obsfile: "{{marine_obsdatain_path}}/{{marine_obsdatain_prefix}}{{observation_from_jcb}}{{marine_obsdatain_suffix}}"
         missing file action: warn
+      # One record per mooring sensor (station + depth) so that SuperOb averages
+      # each sensor's time series over the window.
       obsgrouping:
-        group variables: [latitude, longitude, dateTime]
-        sort variable: depth
-        sort group: MetaData
-        sort order: ascending
+        group variables: [latitude, longitude, depth]
     obsdataout:
       engine:
         type: H5File
@@ -177,16 +176,47 @@
       threshold: 5.0
       absolute threshold: 2.0
 
+    #-----------------------------------------------------------------------------
+    ### Superob: one obs per sensor per window (mean O-B), error inflated by the
+    ### within-window std of O-B (unresolved tides/internal waves/diurnal cycle):
+    ###   sigma_o = sqrt(sigma_inst^2 + spread^2)
+    #-----------------------------------------------------------------------------
+    - filter: SuperOb
+      filter variables: [{name: waterTemperature}]
+      algorithm:
+        name: mean OmB with spread
+        minimum number of observations for spread: 3
+      action:
+        name: reject
+
     - filter: Perform Action
+      filter variables: [{name: waterTemperature}]
+      defer to post: true  # needs SuperObSpread, created by SuperOb after H(x)
       action:
         name: assign error
         error function:
-          name: ObsFunction/LinearCombination
+          name: ObsFunction/Arithmetic
           options:
             variables:
             - ObsError/waterTemperature
-            coefs:
-            - 2.0
+            - SuperObSpread/waterTemperature
+            exponents: [2, 2]
+            total exponent: 0.5
+            total coefficient: 1.0   # mooring error inflation (was 2.0 until SFS4 cycle 2023031406)
+
+    # Old inflation step, disabled with superobbing: ObsError/ is the obs-file error,
+    # so this would overwrite the spread-inflated error. Inflation is now the
+    # 'total coefficient' above.
+    #- filter: Perform Action
+    #  action:
+    #    name: assign error
+    #    error function:
+    #      name: ObsFunction/LinearCombination
+    #      options:
+    #        variables:
+    #        - ObsError/waterTemperature
+    #        coefs:
+    #        - 1.0
 {% if marine_letkf_app | default(false) %}
   obs localizations:
   - localization method: Rossby

@@ -36,11 +36,11 @@ variables:
 #  - mom6_mld
 
 
-vertical e-folding scale dynamic: 200.0
-vertical e-folding scale static: 300.0
+vertical e-folding scale dynamic: 1000.0   # SFS6 option A; SFS5 200.0
+vertical e-folding scale static: 700.0     # SFS6 option A; SFS5 300.0
 stencil growth iterations: 100
 min efold depth ratio: 3.0
-rescale dynamic: 0.2
+rescale dynamic: 0.10                      # SFS6 option A; SFS5 0.2
 rescale static: 1.0
 static sig B:
   sigT: 0.5
@@ -49,3 +49,15 @@ static sig B:
 max ssh: 0.0
 min depth: 100.0
 vertical bin size: 1.0
+
+# SFS10: SFS5's parametric sigma in the tropics, SFS6's elsewhere. Needs the SFS10
+# build of gdas_soca_diagb.x (diagb_src/). |lat| <= inner: these values;
+# |lat| >= outer: the global values above; cosine blend of the two sigma profiles between.
+# Leaving out the dynamic/rescale keys changes the static term only.
+tropical band:
+  inner latitude: 10.0
+  outer latitude: 20.0
+  vertical e-folding scale static: 300.0    # SFS5
+  vertical e-folding scale dynamic: 200.0   # SFS5
+  rescale dynamic: 0.2                      # SFS5
+  sigS: 0.05                                # static S sigma in the tropics (global 0.1); sigT also accepted

@@ -1,6 +1,6 @@
 observations:
 # ADT
-- adt_rads_all
+#- adt_rads_all
 #- adt_rads_sentinel3a
 #- adt_rads_sentinel3b
 #- adt_rads_sentinel6a
@@ -68,7 +68,7 @@ observations:
 #- insitu_profile_tesac
 #- insitu_profile_tesac_salinity
 #- insitu_profile_marinemammal
-- insitu_profile_xbtctd
+#- insitu_profile_xbtctd
 #- insitu_surface_altkob
 #- insitu_surface_trkob
 #- insitu_surface_trkob_salinity
@@ -95,3 +95,44 @@ observations:
 - wod_t_mbt
 - wod_t_osd
 - wod_t_apb
+
+#FVON
+- moana
+- fvon
+- fishsoop
+
+#Tropical Moorings
+- tao_t
+- pirata_t
+- rama_t
+
+#OOI (Ocean Observatories Initiative), from 2013; built by obs/.insitu_qc/pipeline/ooi_*
+# mrb: fixed-depth moored CTDs, superobbed per sensor like the tropical moorings
+# prf: moored profilers (wire-following, shallow, surface-piercing), profiles like WOD gliders
+- ooi_mrb_t
+- ooi_mrb_s
+- ooi_prf_t
+- ooi_prf_s
+
+# Fallback observations, used only in cycles where none of their 'only_if_missing'
+# observations has a file. Turned on by MARINE_OBS_FALLBACK="YES" in config.marineanl.
+{% if (MARINE_OBS_FALLBACK | default('NO') | string | upper) in ['YES', 'TRUE'] %}
+fallbacks:
+- use: sst_odyssea
+  only_if_missing:
+  - sst_avhrr_ma_l3u
+  - sst_avhrr_mb_l3u
+  - sst_avhrr_mc_l3u
+  - sst_viirs_npp_l3u
+  - sst_viirs_n20_l3u
+  - sst_abi_g16_l3c
+  - sst_abi_g17_l3c
+  - sst_nggodas
+  - sst_noaa07
+  - sst_noaa09
+  - sst_noaa11
+  - sst_noaa14
+  - sst_noaa15
+  - sst_noaa16
+  - sst_noaa19
+{% endif %}

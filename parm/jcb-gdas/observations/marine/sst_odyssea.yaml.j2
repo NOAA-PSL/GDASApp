@@ -63,6 +63,8 @@
   - filter: Background Check
     absolute threshold: 2.5
 
+  # No R scaling (SFS9's x0.515 removed, as in SFS11): ODYSSEA's own ObsError is used as R
+
 {% if marine_letkf_app | default(false) %}
   obs localizations:
   - localization method: Rossby
